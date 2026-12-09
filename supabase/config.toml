@@ -1,0 +1,10 @@
+project_id = "mafia-royale-stage"
+
+[functions.register-account]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.device-challenge]
+verify_jwt = false

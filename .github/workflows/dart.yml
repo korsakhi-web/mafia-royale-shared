@@ -1,0 +1,66 @@
+
+name: Mafia Royale iOS Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: flutter
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Use official pub.dev host for lockfile packages
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          lock = Path('pubspec.lock')
+          content = lock.read_text()
+          content = content.replace('https://pub.flutter-io.cn', 'https://pub.dev')
+          lock.write_text(content)
+          PY
+
+      - name: Install dependencies with locked versions and hashes
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify required game assets are present
+        run: test -d assets/images || { echo 'Missing assets/images. Restore the original Mafia Royale assets before building.'; exit 1; }
+
+      - name: Analyze project
+        run: flutter analyze --no-pub
+
+      - name: Run tests
+        run: flutter test --no-pub
+
+      - name: Install CocoaPods dependencies
+        run: |
+          cd ios
+          pod install
+
+      - name: Build iOS
+        run: flutter build ios --release --no-codesign
+
+      - name: Upload iOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: mafia-royale-ios-build
+          path: flutter/build/ios/iphoneos/
+          if-no-files-found: error

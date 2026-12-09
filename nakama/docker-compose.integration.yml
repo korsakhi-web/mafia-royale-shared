@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_PASSWORD: ${INTEGRATION_POSTGRES_PASSWORD:?Set INTEGRATION_POSTGRES_PASSWORD using --env-file}
+    volumes:
+      - integration_pgdata:/var/lib/postgresql/data
+    networks:
+      - integration_net
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    restart: "no"
+
+  nakama:
+    image: heroiclabs/nakama:3.37.0
+    env_file:
+      - .env.integration
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        /nakama/nakama migrate up --database.address postgres:$$DATABASE_PASSWORD@postgres:5432/nakama
+        exec /nakama/nakama \
+          --name mafia-test \
+          --database.address postgres:$$DATABASE_PASSWORD@postgres:5432/nakama \
+          --logger.level INFO \
+          --shutdown_grace_sec 30 \
+          --session.token_expiry_sec 7200 \
+          --console.username "$$CONSOLE_USERNAME" \
+          --console.password "$$CONSOLE_PASSWORD" \
+          --console.signing_key "$$CONSOLE_SIGNING_KEY" \
+          --runtime.js_entrypoint "build/index.probe.js" \
+          --socket.server_key "$$SERVER_KEY" \
+          --session.encryption_key "$$SESSION_ENCRYPTION_KEY" \
+          --session.refresh_encryption_key "$$SESSION_REFRESH_ENCRYPTION_KEY" \
+          --runtime.http_key "$$RUNTIME_HTTP_KEY" \
+          --runtime.env "MAFIA_ROOM_SECRET=$$MAFIA_ROOM_SECRET" \
+          --runtime.env "MAFIA_FINANCIAL_TEST_ENABLED=true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./modules:/nakama/data/modules:ro
+    networks:
+      - integration_net
+    ports:
+      - "127.0.0.1:17452:7349"
+      - "127.0.0.1:17453:7350"
+      - "127.0.0.1:17454:7351"
+    restart: "no"
+
+networks:
+  integration_net:
+    driver: bridge
+
+volumes:
+  integration_pgdata:

@@ -1,0 +1,101 @@
+# ==================================================
+# Mafia Royale shared repository
+# Root-level safety and generated-file exclusions
+# ==================================================
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+**/key.properties
+**/local.properties
+**/Secrets.plist
+**/*credentials*.json
+**/*secret*.json
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node / TypeScript dependencies and temporary output
+node_modules/
+.npm/
+*.tsbuildinfo
+
+# Flutter / Dart generated files
+.dart_tool/
+.packages
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/ephemeral/
+**/.plugin_symlinks/
+**/.symlinks/
+**/.cxx/
+
+# Android / Gradle generated files
+.gradle/
+**/.gradle/
+android/local.properties
+android/key.properties
+**/android/build/
+
+# iOS generated files
+Pods/
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# Other platform generated files
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+macos/Flutter/ephemeral/
+
+# Local backups and temporary files
+*.before_*
+*.bak
+*.old
+*.tmp
+*.log
+*.backup
+*.backup_*
+*.broken_*
+
+# Local reports and runtime state
+*.pid
+*.sock
+
+# Allow non-secret Nakama integration environment template
+!**/.env.integration.example
+
+# Historical files excluded from the shared team copy
+/flutter/lib/profile_screen.dart.public_rooms_backup
+/nakama/modules/groups/group_constants.js
+/nakama/modules/groups_test.js
+/nakama/modules/index.js

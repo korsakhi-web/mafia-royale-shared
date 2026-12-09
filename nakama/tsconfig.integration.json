@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outFile": "./modules/build/index.integration.js"
+  },
+  "include": [
+    "src/**/*.ts",
+    "tests/integration/financial_engine_test.ts"
+  ]
+}

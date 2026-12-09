@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outFile": "./modules/build/index.probe.js"
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/index.probe.ts",
+    "tests/integration/financial_engine_test.ts"
+  ],
+  "exclude": [
+    "src/index.ts"
+  ]
+}

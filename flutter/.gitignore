@@ -1,0 +1,64 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# Android / Gradle
+.gradle/
+**/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# iOS / CocoaPods
+Pods/
+.build/
+DerivedData/
+*.xcuserstate
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+xcuserdata/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.iml
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+**/Secrets.plist
+**/*secret*.json
+**/*credentials*.json
+
+# Local backups and temporary outputs
+*.backup
+*.backup_*
+*.broken_*
+*.tmp
+*.log
+
+# Generated platform files
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+macos/Flutter/ephemeral/
+
+# Local Nakama / backend secret bundle (never commit)
+/windows/mesterblack.st
+
+# Flutter generated platform state
+**/ephemeral/
+**/.plugin_symlinks/
+**/.symlinks/
+**/.cxx/
+android/build/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh

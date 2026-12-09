@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "strict": true,
+    "skipLibCheck": true,
+    "noImplicitAny": false,
+    "types": [
+      "nakama-runtime"
+    ],
+    "outFile": "./modules/build/index.js"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "src/index.probe.ts"
+  ]
+}
