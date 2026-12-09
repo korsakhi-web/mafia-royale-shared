@@ -13,7 +13,12 @@ import Security
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MafiaRoyaleDeviceIdentityPlugin")
+    guard let registrar = engineBridge.pluginRegistry.registrar(
+      forPlugin: "MafiaRoyaleDeviceIdentityPlugin"
+    ) else {
+      return
+    }
+
     MafiaRoyaleDeviceIdentityPlugin.register(with: registrar)
   }
 }
