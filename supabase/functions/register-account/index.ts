@@ -65,7 +65,8 @@ Deno.serve(async (request: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const deviceHashSecret = Deno.env.get("DEVICE_HASH_SECRET");
   const idempotencySecret = Deno.env.get("IDEMPOTENCY_HMAC_SECRET");
-  if (!supabaseUrl || !serviceRoleKey || !deviceHashSecret || !idempotencySecret) {
+  const aliasDomain = Deno.env.get("AUTH_ALIAS_DOMAIN");
+  if (!supabaseUrl || !serviceRoleKey || !deviceHashSecret || !idempotencySecret || !aliasDomain) {
     return errorResponse(500, "SERVER_CONFIGURATION_ERROR", "سرویس ثبت‌نام موقتاً در دسترس نیست.");
   }
 
@@ -89,7 +90,10 @@ Deno.serve(async (request: Request) => {
   const challengeNonce = isString(body.challenge_nonce) ? body.challenge_nonce : "";
   const deviceSignature = isString(body.device_signature) ? body.device_signature : "";
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Recovery email is optional. An empty email means the account is created
+  // against a server-derived alias so Supabase Auth can authenticate it; the
+  // alias is never returned to any client.
+  if (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return errorResponse(400, "INVALID_EMAIL", "ایمیل معتبر نیست.");
   }
   if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
@@ -142,6 +146,7 @@ Deno.serve(async (request: Request) => {
     if (publicKeyBytes.length !== 65 || publicKeyBytes[0] !== 4 || signatureBytes.length !== 64) {
       return errorResponse(400, "INVALID_DEVICE_PROOF", "امضای دستگاه معتبر نیست.");
     }
+    const authEmail = email !== "" ? email : `${await hmacHex(aliasDomain + ":", username)}@${aliasDomain}`;
     const canonical = JSON.stringify([
       "mafia-royale-device-registration-v1",
       challengeId,
@@ -167,7 +172,7 @@ Deno.serve(async (request: Request) => {
 
     const fingerprint = await hmacHex(
       idempotencySecret,
-      JSON.stringify({ email, password, username, displayName, avatarCharacter, deviceHash, platform }),
+      JSON.stringify({ authEmail, password, username, displayName, avatarCharacter, deviceHash, platform }),
     );
 
     const reservationResult = await admin.rpc("reserve_registration_with_challenge", {
@@ -224,7 +229,7 @@ Deno.serve(async (request: Request) => {
       return errorResponse(503, "REGISTRATION_STATUS_UNCONFIRMED", "مالکیت درخواست ثبت‌نام قابل تأیید نیست. دوباره تلاش کنید.");
     }
 
-    const emailBucket = await hmacHex(idempotencySecret, `email:${email}`);
+    const emailBucket = await hmacHex(idempotencySecret, `email:${authEmail}`);
     const deviceBucket = await hmacHex(idempotencySecret, `device:${deviceHash}`);
     const limits = await admin.rpc("claim_registration_rate_limits", {
       p_idempotency_key_hash: idempotencyHash,
@@ -274,14 +279,15 @@ Deno.serve(async (request: Request) => {
     let userId = resumedUserId;
     if (!userId) {
       const created = await admin.auth.admin.createUser({
-        email,
+        email: authEmail,
         password,
-        email_confirm: true,
+        email_confirm: email !== "",
         user_metadata: {
           username,
           display_name: displayName,
           avatar_character: avatarCharacter,
           registration_idempotency_hash: idempotencyHash,
+          has_recovery_email: email !== "",
         },
       });
 
@@ -310,7 +316,9 @@ Deno.serve(async (request: Request) => {
               return errorResponse(503, "REGISTRATION_STATUS_UNCONFIRMED", "وضعیت ثبت‌نام در حال بازیابی است. کمی بعد دوباره تلاش کنید.");
             }
             if (detail.includes("already") || detail.includes("registered") || detail.includes("exists")) {
-              return errorResponse(409, "EMAIL_ALREADY_EXISTS", "برای این ایمیل قبلاً حسابی ساخته شده است.");
+              // One generic response for both a taken username and a taken
+              // recovery email, so account existence is never disclosed.
+              return errorResponse(409, "REGISTRATION_IDENTITY_EXISTS", "این اطلاعات قبلاً برای حساب دیگری استفاده شده است.");
             }
             if (detail.includes("rate") || detail.includes("too many")) {
               return errorResponse(429, "EMAIL_RATE_LIMITED", "درخواست‌های زیادی ارسال شده است. کمی بعد دوباره تلاش کنید.");

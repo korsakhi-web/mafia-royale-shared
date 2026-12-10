@@ -8,3 +8,13 @@ verify_jwt = true
 
 [functions.device-challenge]
 verify_jwt = false
+
+# Pre-auth endpoint protected by its own username rate limiting; the function
+# never trusts client identity.
+[functions.username-sign-in]
+verify_jwt = false
+
+# Requires a valid Supabase bearer token; identity is re-verified via
+# auth.getUser() server-side.
+[functions.nakama-session]
+verify_jwt = true
